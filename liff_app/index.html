@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注文フォーム</title>
+  <style>
+    :root {
+      --line-green: #00B900;
+      --line-green-dark: #00A100;
+      --bg: #F5F5F5;
+      --card: #FFFFFF;
+      --text: #111111;
+      --text-muted: #666666;
+      --border: #E0E0E0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--line-green);
+      color: white;
+      padding: 20px 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 16px;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--text);
+      background: white;
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--line-green);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .product-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-item:last-child { border-bottom: none; }
+
+    .product-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .product-price {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--line-green);
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    .qty-btn:hover { background: #E8F8E8; }
+
+    .qty-value {
+      font-size: 16px;
+      font-weight: 600;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .total-amount {
+      font-size: 22px;
+      color: var(--line-green);
+      font-weight: 800;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--line-green);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:hover { background: var(--line-green-dark); }
+    .submit-btn:active { transform: scale(0.98); }
+    .submit-btn:disabled { background: #AAAAAA; cursor: not-allowed; }
+
+    .status-msg {
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .status-msg.success { background: #E8F5E9; color: #2E7D32; display: block; }
+    .status-msg.error { background: #FFEBEE; color: #C62828; display: block; }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* LINE LIFF v3 SDK loaded dynamically — see initLiff() */
+    #liff-app" data-liff-init-script-src="">
+  </script>
+</head>
+<body>
+
+  <header>
+    <h1>🛒 注文フォーム</h1>
+    <p>簡単注文・次日配送</p>
+  </header>
+
+  <main>
+    <!-- 商品選択 -->
+    <div class="card">
+      <div class="card-title">📦 商品を選択</div>
+
+      <div class="product-item" data-name="商品A" data-price="2500">
+        <div>
+          <div class="product-name">商品A</div>
+          <div class="product-price">¥2,500</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+          <span class="qty-value">0</span>
+          <button class="qty-btn" onclick="changeQty(this, 1)">＋</button>
+        </div>
+      </div>
+
+      <div class="product-item" data-name="商品B" data-price="1800">
+        <div>
+          <div class="product-name">商品B</div>
+          <div class="product-price">¥1,800</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+          <span class="qty-value">0</span>
+          <button class="qty-btn" onclick="changeQty(this, 1)">＋</button>
+        </div>
+      </div>
+
+      <div class="product-item" data-name="商品C" data-price="3500">
+        <div>
+          <div class="product-name">商品C</div>
+          <div class="product-price">¥3,500</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+          <span class="qty-value">0</span>
+          <button class="qty-btn" onclick="changeQty(this, 1)">＋</button>
+        </div>
+      </div>
+
+      <div class="total-row">
+        <span>合計</span>
+        <span class="total-amount" id="total">¥0</span>
+      </div>
+    </div>
+
+    <!-- 配送情報 -->
+    <div class="card">
+      <div class="card-title">🚚 配送情報</div>
+
+      <label for="name">お名前 *</label>
+      <input type="text" id="name" placeholder="山田 太郎" autocomplete="name">
+
+      <label for="tel">電話番号 *</label>
+      <input type="tel" id="tel" placeholder="090-1234-5678" autocomplete="tel">
+
+      <label for="address">配送先住所 *</label>
+      <textarea id="address" placeholder="東京都千代田区..."></textarea>
+
+      <label for="memo">備考（任意）</label>
+      <input type="text" id="memo" placeholder="不在時は玄関前に">
+    </div>
+
+    <!-- 確認 -->
+    <div class="card">
+      <div class="card-title">💳 お支払い</div>
+      <p style="font-size:13px; color:#666; margin-bottom:12px;">現在、お支払いは<b>商品的払い</b>（商品到着後払い）に対応しています。</p>
+      <select id="payment">
+        <option value="cod">商品的払い（到着後払い）</option>
+        <option value="bank">銀行振込（事前払い）</option>
+      </select>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitOrder()">
+      注文を確定する
+    </button>
+
+    <div class="status-msg" id="status-msg"></div>
+  </main>
+
+  <footer>
+    © 2026 —  الأسئلة忍受性问题<br>
+    設定変更は管理者に連絡してください
+  </footer>
+
+  <script>
+    // ── Product cart state ──────────────────────────────────────────────────
+    const products = [];
+
+    function changeQty(btn, delta) {
+      const item = btn.closest('.product-item');
+      const qtyEl = item.querySelector('.qty-value');
+      let qty = parseInt(qtyEl.textContent) + delta;
+      if (qty < 0) qty = 0;
+      qtyEl.textContent = qty;
+
+      // Sync product list
+      const name = item.dataset.name;
+      const price = parseInt(item.dataset.price);
+      const existing = products.find(p => p.name === name);
+      if (existing) {
+        existing.qty = qty;
+      } else {
+        products.push({ name, price, qty });
+      }
+
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const total = products.reduce((sum, p) => sum + p.price * p.qty, 0);
+      document.getElementById('total').textContent =
+        '¥' + total.toLocaleString('ja-JP');
+    }
+
+    function getCart() {
+      return products.filter(p => p.qty > 0);
+    }
+
+    // ── Order submission ───────────────────────────────────────────────────
+    async function submitOrder() {
+      const btn = document.getElementById('submit-btn');
+      const status = document.getElementById('status-msg');
+      const cart = getCart();
+
+      // Validate
+      const name = document.getElementById('name').value.trim();
+      const tel = document.getElementById('tel').value.trim();
+      const address = document.getElementById('address').value.trim();
+
+      if (cart.length === 0) {
+        showStatus('カート为空です。商品をを選択してください。', 'error');
+        return;
+      }
+      if (!name || !tel || !address) {
+        showStatus('お名前・電話番号・配送先住所を入力してください。', 'error');
+        return;
+      }
+
+      // Build order payload
+      const order = {
+        items: cart,
+        total: cart.reduce((s, p) => s + p.price * p.qty, 0),
+        name,
+        tel,
+        address,
+        memo: document.getElementById('memo').value.trim(),
+        payment: document.getElementById('payment').value,
+        timestamp: new Date().toISOString(),
+      };
+
+      btn.disabled = true;
+      btn.textContent = '送信中...';
+      hideStatus();
+
+      try {
+        // Try to send via LIFF if available
+        if (window.liff && window.liff.isInClient()) {
+          await window.liff.sendMessages([{
+            type: 'text',
+            text: `【注文確定】\n${name}様\n合計: ¥${order.total.toLocaleString('ja-JP')}\n商品: ${cart.map(p => `${p.name}×${p.qty}`).join(', ')}\n配送先: ${address}`
+          }]);
+          showStatus('注文を確認しました！店舗より確認のご連絡いたします。', 'success');
+          // Reset form
+          document.querySelectorAll('.qty-value').forEach(el => el.textContent = '0');
+          products.length = 0;
+          updateTotal();
+          ['name', 'tel', 'address', 'memo'].forEach(id => document.getElementById(id).value = '');
+        } else {
+          // Fallback: POST to webhook URL (configure WEBHOOK_URL below)
+          const WEBHOOK_URL = '';
+          if (!WEBHOOK_URL) throw new Error('WEBHOOK_URL not configured');
+          const resp = await fetch(WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(order),
+          });
+          if (!resp.ok) throw new Error('Server error');
+          showStatus('注文を送信しました！', 'success');
+        }
+      } catch (err) {
+        console.error(err);
+        showStatus('送信に失敗しました。もう一度お試しください。', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '注文を確定する';
+      }
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('status-msg');
+      el.textContent = msg;
+      el.className = 'status-msg ' + type;
+    }
+
+    function hideStatus() {
+      const el = document.getElementById('status-msg');
+      el.className = 'status-msg';
+      el.textContent = '';
+    }
+
+    // ── LIFF init ─────────────────────────────────────────────────────────
+    async function initLiff() {
+      const LIFF_ID = document.getElementById('liff-app').dataset.liffId || '';
+      if (!LIFF_ID) {
+        console.warn('LIFF ID not set — running in standalone mode');
+        return;
+      }
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        console.log('LIFF init OK, inClient:', liff.isInClient());
+      } catch (e) {
+        console.error('LIFF init failed:', e);
+      }
+    }
+
+    // Load LINE LIFF SDK and init
+    (function loadLiff() {
+      const script = document.createElement('script');
+      script.src = 'https://d.line-scdn.net/liff/1.0/sdk.js?x=001';
+      script.onload = initLiff;
+      document.head.appendChild(script);
+    })();
+  </script>
+</body>
+</html>
